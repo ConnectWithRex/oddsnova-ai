@@ -107,6 +107,85 @@ function formatMatches(data, live = false) {
 async function analyseRequest(message) {
   const text = message.toLowerCase();
 
+  // Detect prediction requests
+  const predictionKeywords = [
+    "predict",
+    "prediction",
+    "analyse match",
+    "analyze match",
+    "match analysis",
+    "probability"
+  ];
+
+  const wantsPrediction = predictionKeywords.some(word =>
+    text.includes(word)
+  );
+
+  // Find fixture ID in the user's message
+  const fixtureMatch = message.match(/\b\d{5,10}\b/);
+
+  if (wantsPrediction) {
+    if (!fixtureMatch) {
+      return "Please enter a valid fixture ID. Example: Predict 1593735";
+    }
+
+    const fixtureId = fixtureMatch[0];
+
+    try {
+      const response = await fetch(
+        `${API_BASE}/predictions?fixture=${fixtureId}`
+      );
+
+      if (!response.ok) {
+        return "Unable to retrieve predictions. Please try again.";
+      }
+
+      const data = await response.json();
+
+      if (!data.response || data.response.length === 0) {
+        return "No prediction data is available for this fixture.";
+      }
+
+      const match = data.response[0];
+      const prediction = match.predictions;
+      const home = match.teams.home;
+      const away = match.teams.away;
+
+      return `
+ODDSNOVA MATCH ANALYSIS
+
+${home.name} vs ${away.name}
+
+WIN PROBABILITIES
+
+${home.name}: ${prediction.percent.home}
+Draw: ${prediction.percent.draw}
+${away.name}: ${prediction.percent.away}
+
+RECOMMENDATION
+
+${prediction.advice || "No recommendation available"}
+
+TEAM FORM
+
+${home.name}: ${home.last_5?.form || "N/A"}
+${away.name}: ${away.last_5?.form || "N/A"}
+
+HEAD-TO-HEAD COMPARISON
+
+${match.comparison?.h2h?.home || "N/A"} vs ${match.comparison?.h2h?.away || "N/A"}
+
+ODDSNOVA NOTE:
+These estimates are supplied by API-Football.
+They are not guaranteed outcomes.
+      `;
+
+    } catch (error) {
+      return "Prediction service error. Please try again later.";
+    }
+  }
+
+  // Existing live match detection
   const liveKeywords = [
     "live",
     "playing now",
