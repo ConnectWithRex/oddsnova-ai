@@ -6,43 +6,49 @@ let conversation = [];
 
 function addMessage(message, type) {
   const div = document.createElement("div");
-
   div.className = `message ${type}-message`;
   div.textContent = message;
-
   chatArea.appendChild(div);
-  chatArea.scrollTop = chatArea.scrollHeight;
-
+  div.scrollIntoView({ behavior: "smooth", block: "end" });
   return div;
 }
 
 function sendMessage() {
   const message = userInput.value.trim();
-
   if (!message) return;
 
+  const welcome = chatArea.querySelector(".welcome-message");
+  if (welcome) welcome.remove();
+
   addMessage(message, "user");
-  conversation.push({
-    role: "user",
-    content: message
-  });
+  conversation.push({ role: "user", content: message });
 
   userInput.value = "";
+  userInput.style.height = "45px";
 
-  const response = addMessage(
-    "ODDSNOVA AI is preparing your analysis engine. Live sports data and prediction services have not been connected yet. No match predictions will be invented. Please connect the sports data and AI backend during the next setup stage.",
-    "ai"
-  );
+  const loading = addMessage("Analysing your request...", "ai");
 
-  conversation.push({
-    role: "assistant",
-    content: response.textContent
-  });
+  setTimeout(() => {
+    loading.textContent =
+      "ODDSNOVA ANALYSIS\n\n" +
+      "Your request: " + message + "\n\n" +
+      "STATUS: Sports data connection pending.\n\n" +
+      "Our prediction engine is ready for statistical calculations, " +
+      "but live fixtures, team statistics and bookmaker feeds have not " +
+      "yet been connected. I won't invent match predictions.\n\n" +
+      "NEXT: Connect live sports data to enable genuine match analysis.";
+
+    conversation.push({
+      role: "assistant",
+      content: loading.textContent
+    });
+  }, 800);
 }
 
 function quickAsk(question) {
   userInput.value = question;
   sendMessage();
+  document.querySelector(".sidebar").classList.remove("show");
 }
 
 function newChat() {
@@ -56,6 +62,7 @@ function newChat() {
   `;
 
   userInput.value = "";
+  document.querySelector(".sidebar").classList.remove("show");
 }
 
 function toggleSidebar() {
@@ -73,3 +80,4 @@ userInput.addEventListener("input", function() {
   this.style.height = "auto";
   this.style.height = Math.min(this.scrollHeight, 130) + "px";
 });
+
