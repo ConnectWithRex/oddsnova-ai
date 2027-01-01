@@ -104,7 +104,7 @@ function formatMatches(data, live = false) {
   return output;
 }
 
-function analyseRequest(message) {
+async function analyseRequest(message) {
   const text = message.toLowerCase();
 
   // Detect prediction requests
