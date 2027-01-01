@@ -344,3 +344,90 @@ button {
     overflow-y: auto;
   }
 }
+
+/* ODDSNOVA MOBILE REPAIR */
+
+html {
+  width: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.app {
+  width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+}
+
+.main {
+  width: 100%;
+  min-width: 0;
+}
+
+@media screen and (max-width: 650px) {
+
+  .sidebar {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(280px, 85vw);
+    max-width: 85vw;
+    height: 100dvh;
+    z-index: 1000;
+    overflow-y: auto;
+    padding: 20px 16px;
+    background: #0D1421;
+  }
+
+  .sidebar.show {
+    display: flex;
+  }
+
+  .close-sidebar {
+    display: block;
+    width: 100%;
+    color: white;
+    background: #172438;
+  }
+
+  .main {
+    width: 100%;
+  }
+
+  .content {
+    width: 100%;
+    max-width: 100%;
+    padding: 30px 16px;
+  }
+
+  .features {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .feature {
+    min-width: 0;
+    width: 100%;
+    padding: 16px 12px;
+  }
+
+  .topbar {
+    width: 100%;
+  }
+
+  .input-area {
+    width: 100%;
+  }
+
+  .menu-btn {
+    display: block;
+  }
+}
