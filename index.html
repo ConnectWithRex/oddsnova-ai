@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080D18">
+  <title>ODDSNOVA AI | Sports Intelligence</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="app">
+
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">✦</div>
+        <h2>ODDSNOVA</h2>
+      </div>
+
+      <button class="new-chat" onclick="newChat()">+ New Analysis</button>
+
+      <p class="side-label">PREDICTION CENTRE</p>
+      <button onclick="quickAsk('Find today's best low odds opportunities')">🎯 Low Odds</button>
+      <button onclick="quickAsk('Find today's big odds opportunities')">🔥 Big Odds</button>
+      <button onclick="quickAsk('Find the best value bets today')">📊 Value Bets</button>
+      <button onclick="quickAsk('Analyse live matches')">📡 Live Analysis</button>
+      <button onclick="quickAsk('Compare available bookmaker odds')">⚖️ Odds Scanner</button>
+      <button onclick="quickAsk('Convert betting odds')">🧮 Odds Converter</button>
+
+      <div class="sidebar-bottom">
+        <span>ODDSNOVA AI</span>
+        <small>Advanced Sports Intelligence</small>
+        <small>Version 1.0</small>
+      </div>
+    </aside>
+
+    <main class="main">
+
+      <header class="topbar">
+        <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+        <div>
+          <strong>ODDSNOVA AI</strong>
+          <small>Sports Intelligence Engine</small>
+        </div>
+        <span class="online">● ONLINE</span>
+      </header>
+
+      <section class="content">
+
+        <div class="welcome">
+          <div class="orbit">✦</div>
+          <h1>Welcome to <span>ODDSNOVA</span></h1>
+          <p>Advanced sports analysis. Smarter odds intelligence.</p>
+        </div>
+
+        <div class="features">
+          <div class="feature" onclick="quickAsk('Find today's best low odds opportunities')">
+            <span>🎯</span>
+            <h3>Small Odds</h3>
+            <p>Lower-odds opportunities</p>
+          </div>
+
+          <div class="feature" onclick="quickAsk('Find today's big odds opportunities')">
+            <span>🔥</span>
+            <h3>Big Odds</h3>
+            <p>High-return, high-risk opportunities</p>
+          </div>
+
+          <div class="feature" onclick="quickAsk('Analyse today's football matches')">
+            <span>⚽</span>
+            <h3>Match Analysis</h3>
+            <p>Deep statistical analysis</p>
+          </div>
+
+          <div class="feature" onclick="quickAsk('Compare bookmaker odds')">
+            <span>📊</span>
+            <h3>Odds Scanner</h3>
+            <p>Compare bookmaker prices</p>
+          </div>
+        </div>
+
+        <div class="chat-area" id="chatArea">
+          <div class="welcome-message">
+            <h3>What would you like to analyse?</h3>
+            <p>Ask ODDSNOVA about any sport, match or betting market.</p>
+          </div>
+        </div>
+
+        <div class="input-area">
+          <textarea id="userInput"
+            placeholder="Ask ODDSNOVA anything about sports..."
+            rows="1"></textarea>
+          <button onclick="sendMessage()" id="sendBtn">➤</button>
+        </div>
+
+        <p class="disclaimer">
+          Predictions are statistical estimates, not guaranteed results.
+        </p>
+
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
