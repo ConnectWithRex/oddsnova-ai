@@ -142,13 +142,9 @@ async function analyseRequest(message) {
 
       const data = await response.json();
 
-      return "DEBUG: " + JSON.stringify({
-  keys: Object.keys(data || {}),
-  results: data?.results,
-  responseIsArray: Array.isArray(data?.response),
-  responseLength: data?.response?.length,
-  errors: data?.errors
-});
+    if (!data.response || data.response.length === 0) {
+  return "No prediction data is available for this fixture.";
+}
     
       const match = data.response[0];
       const prediction = match.predictions;
