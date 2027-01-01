@@ -1,4 +1,3 @@
-
 const API_BASE = "https://oddsnova-api.samuelabaku5.workers.dev";
 
 const chatArea = document.getElementById("chatArea");
