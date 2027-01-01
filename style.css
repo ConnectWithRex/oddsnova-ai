@@ -323,3 +323,24 @@ button {
     padding: 0 15px;
   }
 }
+
+.close-sidebar {
+  display: none;
+  background: #172438;
+  color: white;
+  border: 1px solid #38BDF8;
+  padding: 12px;
+  border-radius: 9px;
+  text-align: left;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 650px) {
+  .close-sidebar {
+    display: block;
+  }
+
+  .sidebar.show {
+    overflow-y: auto;
+  }
+}
