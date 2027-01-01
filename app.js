@@ -1,4 +1,6 @@
 
+const API_BASE = "https://oddsnova-api.samuelabaku5.workers.dev";
+
 const chatArea = document.getElementById("chatArea");
 const userInput = document.getElementById("userInput");
 
@@ -13,41 +15,161 @@ function addMessage(message, type) {
   return div;
 }
 
-function sendMessage() {
+function todayDate() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+async function getFootballData(live = false) {
+  const url = live
+    ? `${API_BASE}/live`
+    : `${API_BASE}/fixtures?date=${todayDate()}`;
+
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error(`Football API returned status ${response.status}`);
+  }
+
+  const data = await response.json();
+
+  if (data.errors && Object.keys(data.errors).length > 0) {
+    throw new Error(JSON.stringify(data.errors));
+  }
+
+  return data;
+}
+
+function formatMatches(data, live = false) {
+  const matches = data.response || [];
+
+  if (matches.length === 0) {
+    return live
+      ? "There are currently no live football matches available."
+      : "No football fixtures were returned for today.";
+  }
+
+  let output = live
+    ? "🔴 ODDSNOVA LIVE MATCH CENTRE"
+    : "⚽ ODDSNOVA TODAY'S FOOTBALL FIXTURES";
+
+  output += `\n\nMatches found: ${matches.length}\n`;
+  output += "\n━━━━━━━━━━━━━━━━━━━━\n";
+
+  matches.slice(0, 25).forEach((match, index) => {
+    const fixture = match.fixture || {};
+    const league = match.league || {};
+    const teams = match.teams || {};
+    const goals = match.goals || {};
+
+    const home = teams.home?.name || "Home team";
+    const away = teams.away?.name || "Away team";
+
+    const homeScore = goals.home;
+    const awayScore = goals.away;
+
+    const score =
+      homeScore === null || homeScore === undefined
+        ? "vs"
+        : `${homeScore} - ${awayScore}`;
+
+    const status = fixture.status?.long || "Unknown";
+    const time = fixture.date
+      ? new Date(fixture.date).toLocaleTimeString("en-GB", {
+          hour: "2-digit",
+          minute: "2-digit",
+          timeZone: "Africa/Lagos"
+        }) + " WAT"
+      : "Time unavailable";
+
+    output += `\n${index + 1}. ${home} ${score} ${away}\n`;
+    output += `🏆 ${league.name || "Unknown league"}\n`;
+    output += `📍 ${status}\n`;
+    output += `🕒 ${time}\n`;
+    output += "\n━━━━━━━━━━━━━━━━━━━━\n";
+  });
+
+  if (matches.length > 25) {
+    output += `\nShowing 25 of ${matches.length} matches.`;
+  }
+
+  output += "\n\nODDSNOVA DATA REPORT";
+  output += "\nSource: API-Football";
+  output += "\nThese are live data results, not guaranteed predictions.";
+
+  return output;
+}
+
+async function analyseRequest(message) {
+  const text = message.toLowerCase();
+
+  const liveKeywords = [
+    "live",
+    "playing now",
+    "currently playing",
+    "live score",
+    "live match"
+  ];
+
+  const isLive = liveKeywords.some(word => text.includes(word));
+
+  const data = await getFootballData(isLive);
+
+  return formatMatches(data, isLive);
+}
+
+async function sendMessage() {
   const message = userInput.value.trim();
+
   if (!message) return;
 
   const welcome = chatArea.querySelector(".welcome-message");
   if (welcome) welcome.remove();
 
   addMessage(message, "user");
-  conversation.push({ role: "user", content: message });
+
+  conversation.push({
+    role: "user",
+    content: message
+  });
 
   userInput.value = "";
   userInput.style.height = "45px";
 
-  const loading = addMessage("Analysing your request...", "ai");
+  const loading = addMessage(
+    "Connecting to ODDSNOVA Football Intelligence...",
+    "ai"
+  );
 
-  setTimeout(() => {
-    loading.textContent =
-      "ODDSNOVA ANALYSIS\n\n" +
-      "Your request: " + message + "\n\n" +
-      "STATUS: Sports data connection pending.\n\n" +
-      "Our prediction engine is ready for statistical calculations, " +
-      "but live fixtures, team statistics and bookmaker feeds have not " +
-      "yet been connected. I won't invent match predictions.\n\n" +
-      "NEXT: Connect live sports data to enable genuine match analysis.";
+  try {
+    const result = await analyseRequest(message);
+
+    loading.textContent = result;
 
     conversation.push({
       role: "assistant",
-      content: loading.textContent
+      content: result
     });
-  }, 800);
+
+  } catch (error) {
+    loading.textContent =
+      "ODDSNOVA CONNECTION ERROR\n\n" +
+      "We could not retrieve football data.\n\n" +
+      "Details: " + error.message +
+      "\n\nPlease check your internet connection and try again.";
+
+    console.error("ODDSNOVA error:", error);
+  }
 }
 
 function quickAsk(question) {
   userInput.value = question;
   sendMessage();
+
   document.querySelector(".sidebar").classList.remove("show");
 }
 
@@ -80,4 +202,3 @@ userInput.addEventListener("input", function() {
   this.style.height = "auto";
   this.style.height = Math.min(this.scrollHeight, 130) + "px";
 });
-
