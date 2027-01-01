@@ -179,6 +179,14 @@ RECOMMENDATION
 
 ${prediction.advice || "No recommendation available"}
 
+CONFIDENCE INDICATOR
+
+${confidence}% strongest outcome probability
+
+RISK CLASSIFICATION
+
+${risk}
+
 TEAM FORM
 
 ${home.name}: ${home.last_5?.form || "N/A"}
