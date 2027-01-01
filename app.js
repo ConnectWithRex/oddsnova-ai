@@ -148,6 +148,19 @@ async function analyseRequest(message) {
     
       const match = data.response[0];
       const prediction = match.predictions;
+      const homeWin = parseFloat(prediction.percent.home);
+const draw = parseFloat(prediction.percent.draw);
+const awayWin = parseFloat(prediction.percent.away);
+
+const confidence = Math.max(homeWin, draw, awayWin);
+
+let risk = "High";
+
+if (confidence >= 60) {
+  risk = "Low";
+} else if (confidence >= 45) {
+  risk = "Medium";
+}
       const home = match.teams.home;
       const away = match.teams.away;
 
